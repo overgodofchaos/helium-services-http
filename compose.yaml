@@ -1,0 +1,36 @@
+name: helium-services-http
+
+services:
+  nginx:
+    extends:
+      file: ./upstream/compose.yml
+      service: nginx
+    image: ghcr.io/overgodofchaos/helium-services-http-nginx:v1
+    build: !override
+      context: ./svc/nginx
+      additional_context: ./upstream
+    ports: !override
+      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-9080}:80/tcp"
+    volumes: !override
+      - type: tmpfs
+        target: /tmp
+        tmpfs: { size: 5.12e+7 }
+    environment: !override []
+
+  ubo_proxy:
+    image: ghcr.io/overgodofchaos/helium-services-http-ubo_proxy:v1
+    extends:
+      file: ./upstream/compose.yml
+      service: ubo_proxy
+
+  ext_proxy:
+    image: ghcr.io/overgodofchaos/helium-services-http-ext_proxy:v1
+    extends:
+      file: ./upstream/compose.yml
+      service: ext_proxy
+
+  ext_proxy_2:
+    image: ghcr.io/overgodofchaos/helium-services-http-ext_proxy_2:v1
+    extends:
+      file: ./upstream/compose.yml
+      service: ext_proxy_2
