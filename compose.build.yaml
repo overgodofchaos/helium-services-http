@@ -1,0 +1,30 @@
+name: helium-services-http
+
+services:
+  nginx:
+    extends:
+      file: ./upstream/compose.yml
+      service: nginx
+    image: ghcr.io/overgodofchaos/helium-services-http:nginx-v0.1
+    build: !override
+      context: ./svc/nginx
+      additional_contexts:
+        upstream: "./upstream"
+
+  ubo_proxy:
+    image: ghcr.io/overgodofchaos/helium-services-http:ubo_proxy-v0.1
+    extends:
+      file: ./upstream/compose.yml
+      service: ubo_proxy
+
+  ext_proxy:
+    image: ghcr.io/overgodofchaos/helium-services-http:ext_proxy-v0.1
+    extends:
+      file: ./upstream/compose.yml
+      service: ext_proxy
+
+  ext_proxy_2:
+    image: ghcr.io/overgodofchaos/helium-services-http:ext_proxy_2-v0.1
+    extends:
+      file: ./upstream/compose.yml
+      service: ext_proxy_2

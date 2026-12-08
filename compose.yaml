@@ -1,37 +1,52 @@
-name: helium-services-http
-
 services:
   nginx:
-    extends:
-      file: ./upstream/compose.yml
-      service: nginx
     image: ghcr.io/overgodofchaos/helium-services-http-nginx:v1
-    build: !override
-      context: ./svc/nginx
-      additional_contexts:
-        upstream: "./upstream"
-    ports: !override
-      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-9080}:80/tcp"
-    volumes: !override
+    init: true
+    read_only: true
+    environment:
+      - SERVICES_HOSTNAME=${SERVICES_HOSTNAME}
+    volumes:
       - type: tmpfs
         target: /tmp
-        tmpfs: { size: 5.12e+7 }
-    environment: !override []
+        tmpfs: { size: 5.12e+8 }
+    shm_size: 512mb
+    ports:
+      - 9080:80/tcp
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    restart: unless-stopped
 
   ubo_proxy:
     image: ghcr.io/overgodofchaos/helium-services-http-ubo_proxy:v1
-    extends:
-      file: ./upstream/compose.yml
-      service: ubo_proxy
+    container_name: ubo_proxy
+    read_only: true
+    restart: unless-stopped
+    environment:
+      - UBO_PROXY_BASE_URL=${UBO_PROXY_BASE_URL}
+      - UBO_USE_ORIGINAL_UBLOCK_ASSETS=${UBO_USE_ORIGINAL_UBLOCK_ASSETS:-0}
+      - UBO_ASSETS_JSON_URL=${UBO_ASSETS_JSON_URL:-}
+      - UBO_ASSETS_JSON_SHA256=${UBO_ASSETS_JSON_SHA256:-}
 
   ext_proxy:
     image: ghcr.io/overgodofchaos/helium-services-http-ext_proxy:v1
-    extends:
-      file: ./upstream/compose.yml
-      service: ext_proxy
+    container_name: ext_proxy
+    read_only: true
+    restart: unless-stopped
+    environment:
+      - HMAC_SECRET=${HMAC_SECRET}
+      - PROXY_BASE_URL=${PROXY_BASE_URL}
 
   ext_proxy_2:
     image: ghcr.io/overgodofchaos/helium-services-http-ext_proxy_2:v1
-    extends:
-      file: ./upstream/compose.yml
-      service: ext_proxy_2
+    container_name: ext_proxy_backup
+    read_only: true
+    restart: unless-stopped
+    environment:
+      - HMAC_SECRET=${HMAC_SECRET}
+      - PROXY_BASE_URL=${PROXY_BASE_URL}
+
+networks:
+  default:
+    enable_ipv6: true
