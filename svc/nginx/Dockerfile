@@ -4,7 +4,7 @@ RUN apk add --no-cache inotify-tools curl
 
 COPY --from=upstream svc/nginx/*.sh /
 
-COPY entrypoint.sh nginx.conf.j2 /
+COPY entrypoint.sh nginx.conf /
 RUN chmod +x /*.sh
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \

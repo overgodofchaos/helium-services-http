@@ -8,7 +8,8 @@ services:
     image: ghcr.io/overgodofchaos/helium-services-http-nginx:v1
     build: !override
       context: ./svc/nginx
-      additional_context: ./upstream
+      additional_contexts:
+        upstream: "./upstream"
     ports: !override
       - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-9080}:80/tcp"
     volumes: !override
